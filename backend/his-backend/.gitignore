@@ -1,0 +1,24 @@
+# Python
+venv/
+transcriptions-service/venv/
+**/venv/
+
+__pycache__/
+*.pyc
+
+# Java
+target/
+
+# React
+node_modules/
+
+# Uploads
+uploads/
+backend/his-backend/uploads/
+
+# Environment variables
+.env
+
+# IDE
+.vscode/
+.idea/
