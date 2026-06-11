@@ -39,10 +39,30 @@ public class ConsultationUploadController {
     @PostMapping("/upload")
     public ResponseEntity<String> uploadAudio(
             @RequestParam("patientId") Integer patientId,
-            @RequestParam("audio") MultipartFile audioFile
+            @RequestParam("audio") MultipartFile audioFile,
+            @RequestParam(value = "transcriptionModel", required = false)
+            String transcriptionModel
     ) {
 
         try {
+
+           System.out.println(
+    "=================================="
+);
+
+System.out.println(
+    "MODEL RECEIVED = " +
+    transcriptionModel
+);
+
+System.out.println(
+    "=================================="
+);
+                if (transcriptionModel == null ||
+                    transcriptionModel.isBlank()) {
+
+                transcriptionModel = "WHISPER";
+            }
 
             Patient patient =
                     patientRepository
@@ -83,12 +103,28 @@ public class ConsultationUploadController {
                     fullPath
             );
 
-            Map response =
-                    restTemplate.postForObject(
-                            "http://localhost:8000/transcribe",
-                            requestBody,
-                            Map.class
-                    );
+            Map response;
+
+            if ("SARVAM".equalsIgnoreCase(
+                    transcriptionModel
+            )) {
+
+                response =
+                        restTemplate.postForObject(
+                                "http://localhost:8001/transcribe",
+                                requestBody,
+                                Map.class
+                        );
+
+            } else {
+
+                response =
+                        restTemplate.postForObject(
+                                "http://localhost:8000/transcribe",
+                                requestBody,
+                                Map.class
+                        );
+            }
 
             String transcript =
                     response.get("transcript")
@@ -97,7 +133,9 @@ public class ConsultationUploadController {
             Consultation consultation =
                     new Consultation();
 
-            consultation.setPatientId(patientId);
+            consultation.setPatientId(
+                    patientId
+            );
 
             consultation.setAudioFilePath(
                     "uploads/" + filename
@@ -105,6 +143,10 @@ public class ConsultationUploadController {
 
             consultation.setTranscriptText(
                     transcript
+            );
+
+            consultation.setTranscriptionModel(
+                    transcriptionModel
             );
 
             consultation.setCreatedAt(
@@ -145,7 +187,9 @@ public class ConsultationUploadController {
                             consultation.getAudioFilePath()
                     );
 
-            Files.deleteIfExists(audioPath);
+            Files.deleteIfExists(
+                    audioPath
+            );
 
             consultationRepository.delete(
                     consultation

@@ -13,6 +13,7 @@ interface Consultation {
   patientId: number;
   audioFilePath: string;
   transcriptText: string;
+  transcriptionModel: string;
   createdAt: string;
 }
 
@@ -26,6 +27,8 @@ function App() {
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [transcriptionModel, setTranscriptionModel] =
+  useState("WHISPER");
 
   useEffect(() => {
     axios
@@ -97,9 +100,26 @@ function App() {
         stream.getTracks().forEach((track) => track.stop());
 
         const audioBlob = new Blob(chunks, { type: "audio/wav" });
+        console.log(
+  "Selected Model:",
+  transcriptionModel
+);
         const formData = new FormData();
-        formData.append("patientId", selectedPatient.patientId.toString());
-        formData.append("audio", audioBlob, "recording.wav");
+        formData.append(
+  "patientId",
+  selectedPatient.patientId.toString()
+);
+
+formData.append(
+  "transcriptionModel",
+  transcriptionModel
+);
+
+formData.append(
+  "audio",
+  audioBlob,
+  "recording.wav"
+);
 
         try {
           setIsUploading(true);
@@ -183,11 +203,31 @@ function App() {
             {/* Create Consultation — Record Audio */}
             <section style={styles.section}>
               <h3 style={styles.sectionHeading}>New Consultation</h3>
-              <p style={styles.sectionSubtext}>
-                Record audio for this patient. The recording will be
-                automatically transcribed and saved.
-              </p>
-
+              <div style={{ marginBottom: "18px" }}>
+  <div style={{ marginBottom: "16px" }}>
+    <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, fontSize: "13px" }}>
+      Consultation Language
+    </label>
+    <select
+      value={transcriptionModel}
+      onChange={(e) => setTranscriptionModel(e.target.value)}
+      style={{
+        padding: "10px",
+        borderRadius: "8px",
+        border: "1px solid #ddd",
+        width: "250px",
+        fontSize: "14px",
+      }}
+    >
+      <option value="WHISPER">English (Whisper)</option>
+      <option value="SARVAM">Malayalam / Mixed (Sarvam)</option>
+    </select>
+  </div>
+  <span style={styles.sectionSubtext}>
+    Record audio for this patient. The recording will be
+    automatically transcribed and saved.
+  </span>
+</div>
               <div style={styles.recordRow}>
                 {!isRecording ? (
                   <button
@@ -261,6 +301,19 @@ function App() {
           </span>
 
           <span style={styles.consultationDate}>
+          <div
+  style={{
+    marginTop: "6px",
+    fontSize: "12px",
+    fontWeight: 600,
+    color: "#6366f1",
+  }}
+>
+  Engine:
+  {" "}
+  {consultation.transcriptionModel ||
+    "WHISPER"}
+</div>
             {new Date(
               consultation.createdAt
             ).toLocaleString()}

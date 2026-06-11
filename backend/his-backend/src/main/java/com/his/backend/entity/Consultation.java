@@ -21,6 +21,9 @@ public class Consultation {
     @Column(name = "transcript_text")
     private String transcriptText;
 
+    @Column(name = "transcription_model")
+    private String transcriptionModel;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -54,6 +57,14 @@ public class Consultation {
 
     public void setTranscriptText(String transcriptText) {
         this.transcriptText = transcriptText;
+    }
+
+    public String getTranscriptionModel() {
+        return transcriptionModel;
+    }
+
+    public void setTranscriptionModel(String transcriptionModel) {
+        this.transcriptionModel = transcriptionModel;
     }
 
     public LocalDateTime getCreatedAt() {
